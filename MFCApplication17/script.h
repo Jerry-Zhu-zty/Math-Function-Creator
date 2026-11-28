@@ -18,8 +18,8 @@ typedef struct tagVarSaveType
 typedef struct tagArraySaveType
 {
     string sName;
-    vector<string> values;   // Stored element values
-    VARBASICTYPE eElemType = ANY; // Element type for the array (NUM/STR/ANY)
+    vector<string> values;   // Stored values
+    VARBASICTYPE eElemType = ANY; // type (NUM/STR/ANY)
     int nScope = 0;
     bool bModified = false;
 } ARRAYSAVETYPE;

@@ -119,26 +119,27 @@ void CMFCApplication17View::OnDraw(CDC* pDC)
 		ScreenToClient(&point);
 		m_pMemoryDC->SelectObject(&brushPoint);
 		m_pMemoryDC->SelectObject(&penPoint);
-		if (g_bImplicit == false)
+
+		CMFCApplication17Doc* pDoc = GetDocument();
+		if (pDoc)
 		{
-			CMFCApplication17Doc* pDoc = GetDocument();
-			if (pDoc)
+			for (auto& a : pDoc->GetMathExpressions())
 			{
-				for (auto &a : pDoc->GetMathExpressions())
+				if (a.is_implicit())
+					continue;
+				resPt.x = point.x;
+				if (!isnan(a.result((point.x - m_nOffsetX) * m_dZoom)))
 				{
-					resPt.x = point.x;
-					if (!isnan(a.result((point.x - m_nOffsetX) * m_dZoom)))
+					resPt.y = m_nOffsetY + (-1) * (a.result((point.x - m_nOffsetX) * m_dZoom)) / m_dZoom;
+					if (!isnan((double)resPt.y) && !isinf((double)resPt.y))
 					{
-						resPt.y = m_nOffsetY + (-1) * (a.result((point.x - m_nOffsetX) * m_dZoom)) / m_dZoom;
-						if (!isnan((double)resPt.y) && !isinf((double)resPt.y))
-						{
-							str.Format(L"%f,%f", (point.x - m_nOffsetX) * m_dZoom, (-1) * (resPt.y - m_nOffsetY) * m_dZoom);
-							m_pMemoryDC->TextOut(resPt.x + 20, resPt.y, str);
-							m_pMemoryDC->Ellipse(resPt.x - 5, resPt.y - 5, resPt.x + 5, resPt.y + 5);
-						}
+						str.Format(L"%f,%f", (point.x - m_nOffsetX) * m_dZoom, (-1) * (resPt.y - m_nOffsetY) * m_dZoom);
+						m_pMemoryDC->TextOut(resPt.x + 20, resPt.y, str);
+						m_pMemoryDC->Ellipse(resPt.x - 5, resPt.y - 5, resPt.x + 5, resPt.y + 5);
 					}
 				}
 			}
+
 		}
 	}
 	CPen oldPen;
@@ -157,14 +158,10 @@ void CMFCApplication17View::OnDraw(CDC* pDC)
 	{
 		for (auto& exp : pDoc->GetMathExpressions())
 		{
-			if (g_bImplicit == false)
-			{
-				exp.draw_function(m_pMemoryDC, m_coordinate);
-			}
-			else
-			{
+			if (exp.is_implicit())
 				exp.draw_implicit_function(m_pMemoryDC, m_coordinate);
-			}
+			else
+				exp.draw_function(m_pMemoryDC, m_coordinate);
 		}
 	}
 	

@@ -228,6 +228,14 @@ public:
 		m_fSection[0] = min;
 		m_fSection[1] = max;
 	}
+	bool is_implicit() const
+	{
+		return m_bImplicit;
+	}
+	void set_implicit(bool implicit)
+	{
+		m_bImplicit = implicit;
+	}
 	float* get_section()
 	{
 		return m_fSection;
@@ -681,4 +689,5 @@ protected:
 	vector<CVariable*> m_vpVariable;
 	float m_fSection[2] = { 0,0 };
 	COLORREF m_color = RGB(0,0,0);
+	bool m_bImplicit = false;
 };

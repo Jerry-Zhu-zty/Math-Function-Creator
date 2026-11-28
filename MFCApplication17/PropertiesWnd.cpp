@@ -238,10 +238,16 @@ void CPropertiesWnd::InitPropList()
 	{
 		if (m_nCurrentType == 0)
 		{
-			pGroup1->AddSubItem(new CMFCPropertyGridProperty(_T("Caption"), (_variant_t)/*_T("About")*/m_currentStr, _T("Write a math function here")));
+			pGroup1->AddSubItem(new CMFCPropertyGridProperty(_T("Caption"), (_variant_t)/*_T("About")*/m_currentStr, _T("Expression to plot as a function.")));
+
+			pProp = new CMFCPropertyGridProperty(_T("Type"), ((CMathExpression*)m_pCurrentItem)->is_implicit() ? _T("Implicit") : _T("Normal"), _T("Normal plots y=f(x); Implicit plots F(x,y)=0 and requires both x and y."));
+			pProp->AddOption(_T("Normal"));
+			pProp->AddOption(_T("Implicit"));
+			pProp->AllowEdit(FALSE);
+			pGroup1->AddSubItem(pProp);
 
 			//pGroup1->AddSubItem(new CMFCPropertyGridColorProperty(_T("Color"), RGB(0, 0, 0), NULL, _T("Color of function")));
-			CMFCPropertyGridColorProperty* pColorProp = new CMFCPropertyGridColorProperty(_T("Color"), (_variant_t)((CMathExpression*)m_pCurrentItem)->get_color(), NULL, _T("Color of function"));
+			CMFCPropertyGridColorProperty* pColorProp = new CMFCPropertyGridColorProperty(_T("Color"), (_variant_t)((CMathExpression*)m_pCurrentItem)->get_color(), NULL, _T("Color used to draw the function."));
 			pColorProp->EnableOtherButton(_T("Other..."));
 			pColorProp->EnableAutomaticButton(_T("Default"), RGB(0, 0, 0));
 			pGroup1->AddSubItem(pColorProp);
@@ -249,11 +255,11 @@ void CPropertiesWnd::InitPropList()
 
 		if (m_nCurrentType == 1)
 		{
-			pGroup1->AddSubItem(new CMFCPropertyGridProperty(_T("Caption"), (_variant_t)/*_T("About")*/m_currentStr, _T("Write a math function here")));
+			pGroup1->AddSubItem(new CMFCPropertyGridProperty(_T("Caption"), (_variant_t)/*_T("About")*/m_currentStr, _T("Name used to reference this variable in expressions.")));
 
-			pGroup1->AddSubItem(new CMFCPropertyGridProperty(_T("Value"), (_variant_t)((CVariable*)m_pCurrentItem)->get_value(), _T("Specifies the window's height")));
-			pGroup1->AddSubItem(new CMFCPropertyGridProperty(_T("Step"), (_variant_t)((CVariable*)m_pCurrentItem)->get_step(), _T("Specifies the window's height")));
-			pProp = new CMFCPropertyGridProperty(_T("Action"), ((CVariable*)m_pCurrentItem)->is_change() ? _T("Run") : _T("Pause"), _T("Action to run or pause the variable"));
+			pGroup1->AddSubItem(new CMFCPropertyGridProperty(_T("Value"), (_variant_t)((CVariable*)m_pCurrentItem)->get_value(), _T("Current value substituted into expressions that use this variable.")));
+			pGroup1->AddSubItem(new CMFCPropertyGridProperty(_T("Step"), (_variant_t)((CVariable*)m_pCurrentItem)->get_step(), _T("Amount the value changes on each animation tick; its direction reverses at the limits.")));
+			pProp = new CMFCPropertyGridProperty(_T("Action"), ((CVariable*)m_pCurrentItem)->is_change() ? _T("Run") : _T("Pause"), _T("Run or pause automatic changes to this variable's value."));
 			pProp->AddOption(_T("Run"));
 			pProp->AddOption(_T("Pause"));
 			//pProp->AddOption(_T("Resizable"));
@@ -273,22 +279,22 @@ void CPropertiesWnd::InitPropList()
 	{
 		if (m_nCurrentType == 0)
 		{
-			pProp = new CMFCPropertyGridProperty(_T("Left"), (_variant_t)((CMathExpression*)m_pCurrentItem)->get_section()[0], _T("Specifies the window's height"));
+			pProp = new CMFCPropertyGridProperty(_T("Left"), (_variant_t)((CMathExpression*)m_pCurrentItem)->get_section()[0], _T("Lower x-bound for a Normal function; equal bounds disable the range restriction."));
 			//pProp->EnableSpinControl(TRUE);
 			pSec->AddSubItem(pProp);
 
-			pProp = new CMFCPropertyGridProperty(_T("Right"), (_variant_t)((CMathExpression*)m_pCurrentItem)->get_section()[1], _T("Specifies the window's width"));
+			pProp = new CMFCPropertyGridProperty(_T("Right"), (_variant_t)((CMathExpression*)m_pCurrentItem)->get_section()[1], _T("Upper x-bound for a Normal function; equal bounds disable the range restriction."));
 			//pProp->EnableSpinControl(TRUE);
 			pSec->AddSubItem(pProp);
 			m_wndPropList.AddProperty(pSec);
 		}
 		else if (m_nCurrentType == 1)
 		{
-			pProp = new CMFCPropertyGridProperty(_T("Min"), (_variant_t)((CVariable*)m_pCurrentItem)->get_section()[0], _T("Specifies the window's height"));
+			pProp = new CMFCPropertyGridProperty(_T("Min"), (_variant_t)((CVariable*)m_pCurrentItem)->get_section()[0], _T("Minimum value reached by the variable animation."));
 			//pProp->EnableSpinControl(TRUE);
 			pSec->AddSubItem(pProp);
 
-			pProp = new CMFCPropertyGridProperty(_T("Max"), (_variant_t)((CVariable*)m_pCurrentItem)->get_section()[1], _T("Specifies the window's width"));
+			pProp = new CMFCPropertyGridProperty(_T("Max"), (_variant_t)((CVariable*)m_pCurrentItem)->get_section()[1], _T("Maximum value reached by the variable animation."));
 			//pProp->EnableSpinControl(TRUE);
 			pSec->AddSubItem(pProp);
 			m_wndPropList.AddProperty(pSec);
@@ -414,6 +420,10 @@ afx_msg LRESULT CPropertiesWnd::OnPropertyChanged(WPARAM wParam, LPARAM lParam)
 			}
 			::PostMessage(m_classViewWnd, WM_USER_NOTIFY, NULL, NULL);
 		}
+		else if (name == L"Type")
+		{
+			pMath->set_implicit(value == L"Implicit");
+		}
 		else if (name == L"Color")
 		{
 			long lcol = 0;
@@ -535,6 +545,10 @@ afx_msg LRESULT CPropertiesWnd::OnUserSelect(WPARAM wParam, LPARAM lParam)
 			else if (str == L"Right")
 			{
 				pProp->SetValue((double)mathPara.get_section()[1]);
+			}
+			else if (str == L"Type")
+			{
+				pProp->SetValue(mathPara.is_implicit() ? _T("Implicit") : _T("Normal"));
 			}
 			else if (str == L"Color")
 			{
