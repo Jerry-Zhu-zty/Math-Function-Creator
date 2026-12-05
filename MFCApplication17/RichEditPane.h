@@ -9,10 +9,8 @@ public:
     CRichEditPane() noexcept;
     virtual ~CRichEditPane();
 
-    // load and save text file into the rich edit control
-    BOOL LoadFile(const CString& strPath);
-    BOOL SaveFile(const CString& strPath);
-
+    std::string GetScriptText();
+    void SetScriptText(const std::string& script);
     void AdjustLayout();
 protected:
     CRichEditCtrl m_wndRichEdit;
@@ -34,10 +32,12 @@ protected:
     int m_nLineHeight = 0;
     int m_nLastDigitWidth = 0;
     int m_nLastLineFontHeight = 0;
+    bool m_bLoadingScript = false;
 
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
     afx_msg void OnSize(UINT nType, int cx, int cy);
     afx_msg void OnSetFocus(CWnd* pOldWnd);
+    afx_msg void OnScriptChanged();
     afx_msg void OnBnClickedBold();
     afx_msg void OnBnClickedItalic();
     afx_msg void OnBnClickedUnderline();

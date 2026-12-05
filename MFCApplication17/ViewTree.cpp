@@ -71,6 +71,8 @@ void CViewTree::OnNMClick(NMHDR* pNMHDR, LRESULT* pResult)
 		Select(hItem,NULL);
 		if (m_pSelectStr != NULL)
 			delete m_pSelectStr;
+		if (m_pSelectParentStr != NULL)
+			delete m_pSelectParentStr;
 		HTREEITEM hParentItem = GetParentItem(hItem);
 		m_pSelectStr = new CString(strText);
 		m_pSelectParentStr = new CString(GetItemText(hParentItem));
@@ -82,7 +84,7 @@ void CViewTree::OnNMClick(NMHDR* pNMHDR, LRESULT* pResult)
 			CMDIChildWnd* pChild = ((CMDIFrameWndEx*)AfxGetMainWnd())->MDIGetActive();
 			if (pChild) pDoc = (CMFCApplication17Doc*)pChild->GetActiveDocument();
 		}
-		if (pDoc)
+		if (pDoc && m_pSelectStr && m_pSelectParentStr)
 		{
 			if (*m_pSelectParentStr == "Function")
 			{

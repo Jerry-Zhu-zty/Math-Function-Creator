@@ -307,6 +307,7 @@ void CClassView::OnNewFolder()
 		CMathExpression math;
 		math.set_expression("x");
 		pDoc->GetMathExpressions().push_back(math);
+		pDoc->SetModifiedFlag();
 	}
 	m_wndClassView.DeleteAllItems();
 	FillClassView();
@@ -392,6 +393,7 @@ void CClassView::OnButtonnewvariable()
 	var.set_name("new");
 	var.set_value(1);
 	pDoc->GetVariables().push_back(var);
+	pDoc->SetModifiedFlag();
 	m_wndClassView.DeleteAllItems();
 	FillClassView();
 	::PostMessage(g_propertiesViewWnd, WM_USER_NOTIFY, NULL, NULL);

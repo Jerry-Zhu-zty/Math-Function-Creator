@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "RichEditPane.h"
+#include "MFCApplication17Doc.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -13,6 +14,7 @@ BEGIN_MESSAGE_MAP(CRichEditPane, CDockablePane)
     ON_WM_SETFOCUS()
     ON_WM_ERASEBKGND()
     ON_WM_TIMER()
+    ON_EN_CHANGE(2001, &CRichEditPane::OnScriptChanged)
     ON_BN_CLICKED(1001, &CRichEditPane::OnBnClickedBold)
     ON_BN_CLICKED(1002, &CRichEditPane::OnBnClickedItalic)
     ON_BN_CLICKED(1003, &CRichEditPane::OnBnClickedUnderline)
@@ -52,8 +54,8 @@ int CRichEditPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
     CRect rectDummy;
     rectDummy.SetRectEmpty();
 
-    // create rich edit control (add clip styles so it doesn't draw over child buttons)
-    if (!m_wndRichEdit.Create(WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL | WS_VSCROLL | WS_HSCROLL | WS_CLIPCHILDREN | WS_CLIPSIBLINGS, rectDummy, this, 2001))
+    // create an editable script control with scrolling and multiline input
+    if (!m_wndRichEdit.Create(WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL | ES_WANTRETURN | WS_VSCROLL | WS_HSCROLL | WS_CLIPCHILDREN | WS_CLIPSIBLINGS, rectDummy, this, 2001))
     {
         TRACE0("Failed to create rich edit control\n");
         return -1;
@@ -101,8 +103,7 @@ int CRichEditPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
     if (m_wndRichEdit.GetSafeHwnd())
         ::SetWindowPos(m_wndRichEdit.GetSafeHwnd(), HWND_BOTTOM, 0,0,0,0, SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
 
-    // create line numbers control (read-only). use CreateEx and check result so it's not NULL
-    // create line numbers without a vertical scroll bar (we'll sync to the main edit)
+    // create line numbers control
     BOOL bLn = m_wndLineNumbers.CreateEx(WS_EX_CLIENTEDGE, _T("EDIT"), nullptr,
         WS_CHILD | WS_VISIBLE | ES_READONLY | ES_MULTILINE,
         CRect(0,0,40,40), this, 5001);
@@ -120,68 +121,68 @@ int CRichEditPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
     m_nTimerId = ::SetTimer(this->GetSafeHwnd(), 5001, 200, NULL);
     AdjustLayout();
 
-    // try to load default src.txt in the application folder
-    CString strDefault = _T("src.txt");
-    LoadFile(strDefault);
     return 0;
 }
 
-// Helper: load file (assume UTF-8) into the rich edit control
-BOOL CRichEditPane::LoadFile(const CString& strPath)
+std::string CRichEditPane::GetScriptText()
 {
-    if (strPath.IsEmpty())
-        return FALSE;
+    CStringW text;
+    m_wndRichEdit.GetWindowTextW(text);
+    if (text.IsEmpty())
+        return std::string();
 
-    std::ifstream ifs(CT2A(strPath, CP_UTF8), std::ios::binary);
-    if (!ifs)
-        return FALSE;
-    std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
-    // detect UTF-8 BOM
-    const unsigned char* data = (const unsigned char*)content.data();
-    int offset = 0;
-    if (content.size() >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF)
-        offset = 3;
+    const int length = WideCharToMultiByte(CP_UTF8, 0, text.GetString(), text.GetLength(), nullptr, 0, nullptr, nullptr);
+    if (length <= 0)
+        return std::string();
 
-    if (content.size() <= (size_t)offset)
-    {
-        m_wndRichEdit.SetWindowText(L"");
-        return TRUE;
-    }
-
-    int utf8Len = (int)content.size() - offset;
-    int wideLen = MultiByteToWideChar(CP_UTF8, 0, content.data() + offset, utf8Len, NULL, 0);
-    if (wideLen <= 0)
-        return FALSE;
-    CStringW wstr;
-    MultiByteToWideChar(CP_UTF8, 0, content.data() + offset, utf8Len, wstr.GetBuffer(wideLen), wideLen);
-    wstr.ReleaseBuffer(wideLen);
-    m_wndRichEdit.SetWindowText(wstr);
-    return TRUE;
+    std::string script(static_cast<size_t>(length), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, text.GetString(), text.GetLength(), &script[0], length, nullptr, nullptr);
+    return script;
 }
 
-// Helper: save content of rich edit control to file as UTF-8 (with BOM)
-BOOL CRichEditPane::SaveFile(const CString& strPath)
+void CRichEditPane::SetScriptText(const std::string& script)
 {
-    if (strPath.IsEmpty())
-        return FALSE;
-    CStringW wtext;
-    m_wndRichEdit.GetWindowTextW(wtext);
-    int utf8Len = WideCharToMultiByte(CP_UTF8, 0, wtext, -1, NULL, 0, NULL, NULL);
-    if (utf8Len <= 0)
-        return FALSE;
-    std::string utf8;
-    utf8.resize(utf8Len - 1);
-    WideCharToMultiByte(CP_UTF8, 0, wtext, -1, &utf8[0], utf8Len, NULL, NULL);
+    if (m_wndRichEdit.GetSafeHwnd() == nullptr)
+        return;
 
-    std::ofstream ofs(CT2A(strPath, CP_UTF8), std::ios::binary | std::ios::trunc);
-    if (!ofs)
-        return FALSE;
-    // write BOM
-    unsigned char bom[3] = {0xEF,0xBB,0xBF};
-    ofs.write((const char*)bom, 3);
-    if (!utf8.empty())
-        ofs.write(utf8.data(), (std::streamsize)utf8.size());
-    return ofs.good();
+    CStringW text;
+    if (!script.empty())
+    {
+        const int length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, script.data(), static_cast<int>(script.size()), nullptr, 0);
+        if (length <= 0)
+        {
+            TRACE(_T("Could not decode document script as UTF-8.\n"));
+            return;
+        }
+        MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, script.data(), static_cast<int>(script.size()), text.GetBuffer(length), length);
+        text.ReleaseBuffer(length);
+    }
+
+    m_bLoadingScript = true;
+    m_wndRichEdit.SetWindowTextW(text);
+    m_bLoadingScript = false;
+}
+
+void CRichEditPane::OnScriptChanged()
+{
+    if (m_bLoadingScript)
+        return;
+
+    CWnd* pMainWnd = AfxGetMainWnd();
+    if (pMainWnd == nullptr || !pMainWnd->IsKindOf(RUNTIME_CLASS(CMDIFrameWndEx)))
+        return;
+
+    CMDIChildWnd* pChild = static_cast<CMDIFrameWndEx*>(pMainWnd)->MDIGetActive();
+    CMFCApplication17Doc* pDoc = pChild == nullptr ? nullptr : DYNAMIC_DOWNCAST(CMFCApplication17Doc, pChild->GetActiveDocument());
+    if (pDoc == nullptr)
+        return;
+
+    const std::string script = GetScriptText();
+    if (script != pDoc->GetScript())
+    {
+        pDoc->SetScript(script);
+        pDoc->SetModifiedFlag();
+    }
 }
 
 void CRichEditPane::AdjustLayout()
@@ -433,8 +434,5 @@ BOOL CRichEditPane::PreTranslateMessage(MSG* pMsg)
 
 void CRichEditPane::OnPaint()
 {
-    CPaintDC dc(this); // device context for painting
-    // TODO: Add your message handler code here
-    // Do not call CDockablePane::OnPaint() for painting messages
-    dc.TextOutW(500, 10, L"src.txt must be included in the same folder Unfinished ReadOnly!!!");
+    CPaintDC dc(this);
 }

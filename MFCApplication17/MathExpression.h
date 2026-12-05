@@ -240,7 +240,7 @@ public:
 	{
 		return m_fSection;
 	}
-	string get_expression()
+	string get_expression() const
 	{
 		return m_func;
 	}

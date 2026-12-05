@@ -11,14 +11,14 @@
 - [x] Plot implicit functions
 - [x] Create animations by changing the step size through variables
 - [x] Built-in script engine [miniscript](https://github.com/Jerry-Zhu-zty/Mini-script) for customizable function animations
-- [ ] File saving
+- [x] Edit and run scripts in the RichEdit pane; scripts, expressions, variables, animation settings, and plot properties are saved together in JSON documents
 
 ## Screenshots
 
-![implicit](./screenshots/implicit3.png)
-![example](./screenshots/example.png)
-![implicit](./screenshots/implicit2.png)
-![help](./screenshots/help.png)
+![implicit](./screenshot/implicit3.png)
+![example](./screenshot/example.png)
+![implicit](./screenshot/implicit2.png)
+![help](./screenshot/help.png)
 
 ---
 
@@ -53,6 +53,7 @@ MFCApplication17/
 - Visual Studio 2019 or later
 - The Desktop development with C++ workload
 - C++ MFC for x64/x86 components
+- The `nlohmann/json.hpp` header in the compiler include path
 
 ### Build Steps
 

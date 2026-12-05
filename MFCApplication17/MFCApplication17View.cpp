@@ -39,7 +39,6 @@ BEGIN_MESSAGE_MAP(CMFCApplication17View, CView)
 	ON_COMMAND(ID_SHOWPT, &CMFCApplication17View::OnShowpt)
 	ON_COMMAND(ID_BUTTONRUN, &CMFCApplication17View::OnButtonrun)
 	ON_COMMAND(ID_BUTTONPAUSE, &CMFCApplication17View::OnButtonpause)
-	ON_COMMAND(ID_FILE_SAVE, &CMFCApplication17View::OnFileSave)
 	ON_COMMAND(ID_BUTTONRUNSCRIPT, &CMFCApplication17View::OnButtonrunscript)
 	ON_COMMAND(ID_BUTTONOPTION, &CMFCApplication17View::OnButtonoption)
 END_MESSAGE_MAP()
@@ -63,6 +62,9 @@ CMFCApplication17View::~CMFCApplication17View()
 void CMFCApplication17View::OnInitialUpdate()
 {
 	CView::OnInitialUpdate();
+	CMainFrame* pFrame = dynamic_cast<CMainFrame*>(AfxGetMainWnd());
+	if (pFrame != nullptr)
+		pFrame->m_wndRichEditPane.SetScriptText(GetDocument()->GetScript());
 	// Notify ClassView and Properties to refresh for this document
 	if (g_classViewWnd != NULL)
 		::PostMessage(g_classViewWnd, WM_USER_NOTIFY, NULL, NULL);
@@ -341,6 +343,7 @@ void CMFCApplication17View::OnButtonrun()
 		{
 			a.set_change(true);
 		}
+		pDoc->SetModifiedFlag();
 	}
 	::PostMessage(g_propertiesViewWnd, WM_USER_NOTIFY, NULL, NULL);
 	::PostMessage(g_classViewWnd, WM_USER_NOTIFY, NULL, NULL);
@@ -358,32 +361,12 @@ void CMFCApplication17View::OnButtonpause()
 		{
 			a.set_change(false);
 		}
+		pDoc->SetModifiedFlag();
 	}
 	::PostMessage(g_propertiesViewWnd, WM_USER_NOTIFY, NULL, NULL);
 	// TODO: Add your command handler code here
 }
 
-
-void CMFCApplication17View::OnFileSave()
-{
-	AfxMessageBox(L"unavailable now");
-	//CString strFilter = _T("Text File (*.txt)|*.txt|All files (*.*)|*.*||");
-	//CFileDialog fileDlg(FALSE, _T("txt"), NULL, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT, strFilter);
-	//if (fileDlg.DoModal() == IDOK)
-	//{
-	//	CString strPath = fileDlg.GetPathName();
-	//	 // save content from the docked rich edit pane
-	//	CMainFrame* pFrame = dynamic_cast<CMainFrame*>(AfxGetMainWnd());
-	//	if (pFrame)
-	//	{
-	//		if (pFrame->m_wndRichEditPane.SaveFile(strPath))
-	//			AfxMessageBox(_T("Saved."));
-	//		else
-	//			AfxMessageBox(_T("Save failed."));
-	//	}
-	//}
-	// TODO: Add your command handler code here
-}
 
 void CMFCApplication17View::OnButtonrunscript()
 {
@@ -392,11 +375,22 @@ void CMFCApplication17View::OnButtonrunscript()
 	if (pDoc == nullptr)
 		return;
 
+	CMainFrame* pFrame = dynamic_cast<CMainFrame*>(AfxGetMainWnd());
+	if (pFrame != nullptr)
+	{
+		const std::string editedScript = pFrame->m_wndRichEditPane.GetScriptText();
+		if (editedScript != pDoc->GetScript())
+		{
+			pDoc->SetScript(editedScript);
+			pDoc->SetModifiedFlag();
+		}
+	}
+
+	const std::string script = pDoc->GetScript();
 	std::unique_ptr<CScriptEngine> pScript(new CScriptEngine(m_pMemoryDC, m_coordinate, pDoc));
-	g_thread = thread([pScript = std::move(pScript)]() mutable {
-		pScript->Run("src.txt");
+	g_thread = thread([pScript = std::move(pScript), script]() mutable {
+		pScript->Run(script);
 		});
-	//script.Run("src.txt");
 	g_thread.detach();
 	::PostMessage(g_classViewWnd, WM_USER_NOTIFY, NULL, NULL);
 	// TODO: Add your command handler code here

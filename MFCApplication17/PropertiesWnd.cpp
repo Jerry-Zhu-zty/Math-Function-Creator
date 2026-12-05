@@ -166,6 +166,7 @@ void CPropertiesWnd::OnProperties1()
 			if (CA2W(a.get_expression().c_str()) == value)
 			{
 				pDoc->GetMathExpressions().erase(pDoc->GetMathExpressions().begin() + index);
+				pDoc->SetModifiedFlag();
 				::PostMessage(m_classViewWnd, WM_USER_NOTIFY, NULL, NULL);
 				break;
 			}
@@ -180,6 +181,7 @@ void CPropertiesWnd::OnProperties1()
 			if (CA2W(a.get_name().c_str()) == value)
 			{
 				pDoc->GetVariables().erase(pDoc->GetVariables().begin() + index);
+				pDoc->SetModifiedFlag();
 				for (auto &aa : pDoc->GetMathExpressions())
 				{
 					aa.refresh();
@@ -273,10 +275,10 @@ void CPropertiesWnd::InitPropList()
 		//pGroup1->AddSubItem(new CMFCPropertyGridProperty(_T("Caption"), (_variant_t)_T("About"), _T("Specifies the text that will be displayed in the window's title bar")));
 
 		m_wndPropList.AddProperty(pGroup1);
-	
-	CMFCPropertyGridProperty* pSec = new CMFCPropertyGridProperty(_T("Section"), 0, TRUE);
-	if (m_pCurrentItem != NULL)
+
+	if (m_pCurrentItem != NULL && (m_nCurrentType == 0 || m_nCurrentType == 1))
 	{
+		CMFCPropertyGridProperty* pSec = new CMFCPropertyGridProperty(_T("Section"), 0, TRUE);
 		if (m_nCurrentType == 0)
 		{
 			pProp = new CMFCPropertyGridProperty(_T("Left"), (_variant_t)((CMathExpression*)m_pCurrentItem)->get_section()[0], _T("Lower x-bound for a Normal function; equal bounds disable the range restriction."));
@@ -286,9 +288,8 @@ void CPropertiesWnd::InitPropList()
 			pProp = new CMFCPropertyGridProperty(_T("Right"), (_variant_t)((CMathExpression*)m_pCurrentItem)->get_section()[1], _T("Upper x-bound for a Normal function; equal bounds disable the range restriction."));
 			//pProp->EnableSpinControl(TRUE);
 			pSec->AddSubItem(pProp);
-			m_wndPropList.AddProperty(pSec);
 		}
-		else if (m_nCurrentType == 1)
+		else
 		{
 			pProp = new CMFCPropertyGridProperty(_T("Min"), (_variant_t)((CVariable*)m_pCurrentItem)->get_section()[0], _T("Minimum value reached by the variable animation."));
 			//pProp->EnableSpinControl(TRUE);
@@ -297,10 +298,10 @@ void CPropertiesWnd::InitPropList()
 			pProp = new CMFCPropertyGridProperty(_T("Max"), (_variant_t)((CVariable*)m_pCurrentItem)->get_section()[1], _T("Maximum value reached by the variable animation."));
 			//pProp->EnableSpinControl(TRUE);
 			pSec->AddSubItem(pProp);
-			m_wndPropList.AddProperty(pSec);
 		}
+		m_wndPropList.AddProperty(pSec);
+		pSec->Expand();
 	}
-	pSec->Expand();
 
 	/*CMFCPropertyGridProperty* pGroup2 = new CMFCPropertyGridProperty(_T("Font"));
 
@@ -489,6 +490,15 @@ afx_msg LRESULT CPropertiesWnd::OnPropertyChanged(WPARAM wParam, LPARAM lParam)
 		}
 	}
 
+	CMFCApplication17Doc* pActiveDoc = nullptr;
+	if (AfxGetMainWnd() && AfxGetMainWnd()->IsKindOf(RUNTIME_CLASS(CMDIFrameWndEx)))
+	{
+		CMDIChildWnd* pChild = ((CMDIFrameWndEx*)AfxGetMainWnd())->MDIGetActive();
+		if (pChild) pActiveDoc = (CMFCApplication17Doc*)pChild->GetActiveDocument();
+	}
+	if (pActiveDoc)
+		pActiveDoc->SetModifiedFlag();
+
 	::PostMessage(g_viewHwnd, WM_USER_NOTIFY, NULL, NULL);
 	return 0;
 }
@@ -582,6 +592,7 @@ void CPropertiesWnd::OnTimer(UINT_PTR nIDEvent)
 			{
 				if (a.is_change() == true)
 				{
+					pDoc->SetModifiedFlag();
 					if (a.get_step() > 0) {
 						if (a.get_value() < a.get_section()[1]&& a.get_value()+a.get_step()<= a.get_section()[1])
 						{

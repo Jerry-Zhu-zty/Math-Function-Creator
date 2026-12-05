@@ -10,14 +10,14 @@
 - [x] 绘制隐函数
 - [x] 通过变量改变步长实现动画
 - [x] 内置脚本执行引擎[miniscript](https://github.com/Jerry-Zhu-zty/Mini-script)，可定制函数动画
-- [ ] 文件保存 
+- [x] 可在 RichEdit 窗格编辑并运行脚本；脚本、数学表达式、变量、动画设置和绘图属性统一保存在 JSON 文档中
   
 ## 效果展示
 
-![implicit](./screenshots/implicit3.png)
-![example](./screenshots/example.png)
-![implicit](./screenshots/implicit2.png)
-![help](./screenshots/help.png)
+![implicit](./screenshot/implicit3.png)
+![example](./screenshot/example.png)
+![implicit](./screenshot/implicit2.png)
+![help](./screenshot/help.png)
 
 ---
 
@@ -49,6 +49,7 @@ MFCApplication17/
 - Visual Studio 2019 或更高版本
 - 已安装 C++ 桌面开发工作负载
 - 已安装 C++ MFC for x64/x86组件
+- 编译器包含路径中可用 `nlohmann/json.hpp`
 
 ### 编译步骤
 

@@ -1,0 +1,48 @@
+{
+  "expressions": [
+    {
+      "color": 0,
+      "expression": "a*x+b",
+      "implicit": false,
+      "section": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "format": "MathFunctionCreator",
+  "script": "( program\r\n    ( write ( array_get math_exp 0 ) )\r\n    ( let index 0 )\r\n    ( let num 0 )\r\n    ( while ( exp index 10 < )\r\n        ( program ( array_set variable_section_min 0 ( exp ( array_get variable_section_min 0 ) 1 - ) )\r\n        ( array_set variable_section_max 0 ( exp ( array_get variable_section_min 0 ) 1 + ) )\r\n        ( array_set variable_value 0 ( exp ( array_get variable_value 0 ) 1 + ) )\r\n        ( array_set variable_value 1 ( exp ( array_get variable_value 1 ) 10 + ) )\r\n        ( let index ( exp index 1 + ) )\r\n        ( update )\r\n        ( sleep 100 )\r\n        )\r\n    )\r\n    ( let index 0 )\r\n    ( while ( exp index 10 < )\r\n        ( program ( array_set variable_section_min 0 ( exp ( array_get variable_section_min 0 ) 1 + ) )\r\n        ( array_set variable_section_max 0 ( exp ( array_get variable_section_min 0 ) 1 - ) )\r\n        ( array_set variable_value 0 ( exp ( array_get variable_value 0 ) 1 - ) )\r\n        ( array_set variable_value 1 ( exp ( array_get variable_value 1 ) 10 - ) )\r\n        ( let index ( exp index 1 + ) )\r\n        ( update )\r\n        ( sleep 100 )\r\n        )\r\n    )\r\n)\r\n",
+  "variables": [
+    {
+      "changing": false,
+      "name": "a",
+      "section": [
+        0.0,
+        -1.0
+      ],
+      "step": 0.10000000149011612,
+      "value": 1.0
+    },
+    {
+      "changing": false,
+      "name": "b",
+      "section": [
+        0.0,
+        0.0
+      ],
+      "step": 0.10000000149011612,
+      "value": 1.0
+    },
+    {
+      "changing": false,
+      "name": "new",
+      "section": [
+        0.0,
+        0.0
+      ],
+      "step": 0.10000000149011612,
+      "value": 1.0
+    }
+  ],
+  "version": 1
+}

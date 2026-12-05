@@ -102,7 +102,6 @@ public:
 	afx_msg void OnShowpt();
 	afx_msg void OnButtonrun();
 	afx_msg void OnButtonpause();
-	afx_msg void OnFileSave();
 	afx_msg void OnButtonrunscript();
 	afx_msg void OnButtonoption();
 };

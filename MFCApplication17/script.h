@@ -116,7 +116,6 @@ private:
 	void StatementUpdate(NODE* pNode);
     void StatementSleep(NODE* pNode);
     void PrintTree(NODE *pNode, int nDepth = 0);
-    void ReadFile(string filename);
     void LoadInfo();
     void UpdateInfo();
 private:
@@ -130,7 +129,7 @@ private:
 	CDocument* m_pDoc = NULL;
 	CCoordinate m_coordinate;
 public:
-	void Run(const string &filename);
+	void Run(const string &source);
 	CScriptEngine(CDC* pDC, CCoordinate coordinate, CDocument* pDoc = NULL)
 	{
 		m_pDC = pDC;

@@ -22,6 +22,8 @@
 #include <cassert>
 #include <thread>
 #include <mutex>
+#include <limits>
+#include "nlohmann/json.hpp"
 #include "framework.h"
 #include "Coordinate.h"
 #include "MathExpression.h"

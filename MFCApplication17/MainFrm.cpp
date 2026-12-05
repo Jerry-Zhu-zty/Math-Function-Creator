@@ -5,6 +5,7 @@
 #include "pch.h"
 #include "framework.h"
 #include "MFCApplication17.h"
+#include "MFCApplication17Doc.h"
 
 #include "MainFrm.h"
 
@@ -46,6 +47,13 @@ CMainFrame::CMainFrame() noexcept
 void CMainFrame::OnMDIActivate(BOOL bActivate, CWnd* pActivate, CWnd* pDeactivate)
 {
 	CMDIFrameWndEx::OnMDIActivate(bActivate, pActivate, pDeactivate);
+	if (bActivate)
+	{
+		CMDIChildWnd* pChild = MDIGetActive();
+		CMFCApplication17Doc* pDoc = pChild == nullptr ? nullptr : DYNAMIC_DOWNCAST(CMFCApplication17Doc, pChild->GetActiveDocument());
+		if (pDoc != nullptr)
+			m_wndRichEditPane.SetScriptText(pDoc->GetScript());
+	}
 	// When MDI child activation changes, notify properties window to refresh selection
 	// Determine active view's document data to send to PropertiesWnd via WM_USER_SELECT
 	if (bActivate && pActivate != nullptr)

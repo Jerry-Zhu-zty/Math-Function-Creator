@@ -185,7 +185,7 @@ vector<string> CScriptEngine::Slice(string str)
             continue;
         }
 
-        if (i < sCode.length())
+        if (i + 1 < sCode.length())
         {
             if (CheckCharType(sCode[i + 1]) != eCurCharType)
             {
@@ -790,25 +790,11 @@ void CScriptEngine::PrintTree(NODE *pNode, int nDepth)
     for (NODE* pChild : pNode->vpChild)
         PrintTree(pChild, nDepth + 1);
 }
-void CScriptEngine::ReadFile(string filename)
-{
-    ifstream file(filename, ios::ate);
-    if (file.is_open())
-    {
-        streamsize size = file.tellg();
-        file.seekg(0, ios::beg);
-        string content(static_cast<string::size_type>(size), ' ');
-        file.read(&content[0], size);
-        //afxDump << content << endl;
-        m_sCode = content;
-        file.close();
-    }
-}
-void CScriptEngine::Run(const string &filename)
+void CScriptEngine::Run(const string &source)
 {
     LogScriptOutput("--------------");
     LoadInfo();
-    ReadFile(filename);
+    m_sCode = source;
     vector<string> vsCodeData = Slice(m_sCode);
     m_pHead = new NODE;
     m_pHead->sValue = "program";
@@ -946,11 +932,13 @@ void CScriptEngine::UpdateInfo()
 	// Update active document math expressions and variables from m_vArray
 	CMFCApplication17Doc* pDoc = dynamic_cast<CMFCApplication17Doc*>(m_pDoc);
 	if (!pDoc) return;
+	bool documentChanged = false;
 
 	// Update math expressions
 	auto itMath = find_if(m_vArray.begin(), m_vArray.end(), [](const ARRAYSAVETYPE &a) { return a.sName == "math_exp"; });
 	if (itMath != m_vArray.end() && itMath->bModified == true)
 	{
+		documentChanged = true;
 		size_t count = itMath->values.size();
 		auto &docMath = pDoc->GetMathExpressions();
 		docMath.clear();
@@ -990,6 +978,7 @@ void CScriptEngine::UpdateInfo()
 
 	if (itVarName != m_vArray.end())
 	{
+		documentChanged = true;
 		size_t n = itVarName->values.size();
 		auto &docVars = pDoc->GetVariables();
 		docVars.clear();
@@ -1017,6 +1006,9 @@ void CScriptEngine::UpdateInfo()
 			exp.register_variables(pDoc->GetVariables());
 		}
 	}
+
+	if (documentChanged)
+		pDoc->SetModifiedFlag();
 
 	if (g_viewHwnd != NULL && ::IsWindow(g_viewHwnd))
 	{
