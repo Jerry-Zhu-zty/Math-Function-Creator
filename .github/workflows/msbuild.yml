@@ -89,10 +89,12 @@ jobs:
       - name: Package zip archive
         run: |
           cd artifacts
-          # Ship src.txt from the source folder alongside the executables
-          cp -f ../MFCApplication17/src.txt MathFunctionCreator-x64/
+          # Ship the demo folder (sample project + scripts) alongside the executables
+          mkdir -p MathFunctionCreator-x64
+          cp -r ../demo MathFunctionCreator-x64/
           zip -r MathFunctionCreator-${{ needs.build.outputs.release_tag }}-x64.zip MathFunctionCreator-x64/
           ls -la
+          ls -la MathFunctionCreator-x64
 
       - name: Create Release and upload assets
         uses: softprops/action-gh-release@v2
