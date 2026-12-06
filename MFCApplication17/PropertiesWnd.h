@@ -19,6 +19,7 @@ public:
 	CPropertiesWnd() noexcept;
 
 	void AdjustLayout();
+	void ResetSelection();
 
 // Attributes
 public:

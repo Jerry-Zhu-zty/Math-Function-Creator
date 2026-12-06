@@ -9,11 +9,14 @@
 #include "PropertiesWnd.h"
 #include "RichEditPane.h"
 
+class CMFCApplication17Doc;
+
 class CMainFrame : public CMDIFrameWndEx
 {
 	DECLARE_DYNAMIC(CMainFrame)
 public:
 	CMainFrame() noexcept;
+	void UpdateDocumentPanes(CMFCApplication17Doc* pDoc, CMFCApplication17Doc* pPreviousDoc);
 
 // Attributes
 public:
@@ -43,10 +46,8 @@ protected:  // control bar embedded members
 	CClassView        m_wndClassView;
 	COutputWnd        m_wndOutput;
 	CPropertiesWnd    m_wndProperties;
-	
-	// handle MDI activation to update tool windows when active document/view changes
-	afx_msg void OnMDIActivate(BOOL bActivate, CWnd* pActivate, CWnd* pDeactivate);
-public:	
+
+public:
 	CRichEditPane     m_wndRichEditPane;
 // Generated message map functions
 protected:

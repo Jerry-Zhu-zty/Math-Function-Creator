@@ -23,7 +23,6 @@ const UINT uiLastUserToolBarId = uiFirstUserToolBarId + iMaxUserToolbars - 1;
 
 BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWndEx)
 	ON_WM_CREATE()
-    ON_WM_MDIACTIVATE()
 	ON_COMMAND(ID_WINDOW_MANAGER, &CMainFrame::OnWindowManager)
 	ON_COMMAND(ID_VIEW_CUSTOMIZE, &CMainFrame::OnViewCustomize)
 	ON_REGISTERED_MESSAGE(AFX_WM_CREATETOOLBAR, &CMainFrame::OnToolbarCreateNew)
@@ -44,39 +43,27 @@ CMainFrame::CMainFrame() noexcept
 {
 	// No global initialization here. Each document initializes its own expressions/variables in OnNewDocument.
 }
-void CMainFrame::OnMDIActivate(BOOL bActivate, CWnd* pActivate, CWnd* pDeactivate)
+
+void CMainFrame::UpdateDocumentPanes(CMFCApplication17Doc* pDoc, CMFCApplication17Doc* pPreviousDoc)
 {
-	CMDIFrameWndEx::OnMDIActivate(bActivate, pActivate, pDeactivate);
-	if (bActivate)
+	if (pPreviousDoc != nullptr && pPreviousDoc != pDoc)
 	{
-		CMDIChildWnd* pChild = MDIGetActive();
-		CMFCApplication17Doc* pDoc = pChild == nullptr ? nullptr : DYNAMIC_DOWNCAST(CMFCApplication17Doc, pChild->GetActiveDocument());
-		if (pDoc != nullptr)
-			m_wndRichEditPane.SetScriptText(pDoc->GetScript());
-	}
-	// When MDI child activation changes, notify properties window to refresh selection
-	// Determine active view's document data to send to PropertiesWnd via WM_USER_SELECT
-	if (bActivate && pActivate != nullptr)
-	{
-		CView* pView = nullptr;
-		if (pActivate->IsKindOf(RUNTIME_CLASS(CView)))
-			pView = (CView*)pActivate;
-		else
+		const std::string script = m_wndRichEditPane.GetScriptText();
+		if (script != pPreviousDoc->GetScript())
 		{
-			// try to find active view child
-			pView = (CView*)pActivate->GetDescendantWindow(TRUE);
+			pPreviousDoc->SetScript(script);
+			pPreviousDoc->SetModifiedFlag();
 		}
-
-        // Notify class view and properties window to refresh for the newly activated document
-		::PostMessageW(m_wndClassView.GetSafeHwnd(), WM_USER_NOTIFY, NULL, NULL);
-		::PostMessageW(m_wndProperties.GetSafeHwnd(), WM_USER_NOTIFY, NULL, NULL);
 	}
-	else
-	{
+
+	if (pDoc != nullptr)
+		m_wndRichEditPane.SetScriptText(pDoc->GetScript());
+	if (pPreviousDoc != pDoc)
+		m_wndProperties.ResetSelection();
+	if (m_wndClassView.GetSafeHwnd() != nullptr)
+		::PostMessage(m_wndClassView.GetSafeHwnd(), WM_USER_NOTIFY, NULL, NULL);
+	if (m_wndProperties.GetSafeHwnd() != nullptr)
 		::PostMessage(m_wndProperties.GetSafeHwnd(), WM_USER_NOTIFY, NULL, NULL);
-	}
-
-	// TODO: add member initialization code here
 }
 
 CMainFrame::~CMainFrame()

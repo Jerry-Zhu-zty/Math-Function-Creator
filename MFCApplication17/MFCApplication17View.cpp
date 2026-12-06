@@ -63,7 +63,8 @@ void CMFCApplication17View::OnInitialUpdate()
 {
 	CView::OnInitialUpdate();
 	CMainFrame* pFrame = dynamic_cast<CMainFrame*>(AfxGetMainWnd());
-	if (pFrame != nullptr)
+	CMDIChildWnd* pActiveChild = pFrame == nullptr ? nullptr : pFrame->MDIGetActive();
+	if (pFrame != nullptr && pActiveChild != nullptr && pActiveChild->GetActiveDocument() == GetDocument())
 		pFrame->m_wndRichEditPane.SetScriptText(GetDocument()->GetScript());
 	// Notify ClassView and Properties to refresh for this document
 	if (g_classViewWnd != NULL)
@@ -71,6 +72,22 @@ void CMFCApplication17View::OnInitialUpdate()
 	if (g_propertiesViewWnd != NULL)
 		::PostMessage(g_propertiesViewWnd, WM_USER_NOTIFY, NULL, NULL);
 }
+
+void CMFCApplication17View::OnActivateView(BOOL bActivate, CView* pActivateView, CView* pDeactivateView)
+{
+	CView::OnActivateView(bActivate, pActivateView, pDeactivateView);
+	if (!bActivate)
+		return;
+
+	CMainFrame* pFrame = dynamic_cast<CMainFrame*>(AfxGetMainWnd());
+	if (pFrame == nullptr)
+		return;
+
+	CMFCApplication17View* pPreviousView = DYNAMIC_DOWNCAST(CMFCApplication17View, pDeactivateView);
+	CMFCApplication17Doc* pPreviousDoc = pPreviousView == nullptr ? nullptr : pPreviousView->GetDocument();
+	pFrame->UpdateDocumentPanes(GetDocument(), pPreviousDoc);
+}
+
 BOOL CMFCApplication17View::PreCreateWindow(CREATESTRUCT& cs)
 {
 	// TODO: Modify the Window class or styles here by modifying

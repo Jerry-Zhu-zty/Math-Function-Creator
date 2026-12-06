@@ -30,6 +30,17 @@ CPropertiesWnd::~CPropertiesWnd()
 	}
 }
 
+void CPropertiesWnd::ResetSelection()
+{
+	m_pCurrentItem = nullptr;
+	m_currentStr.Empty();
+	if (m_wndPropList.GetSafeHwnd() != nullptr)
+	{
+		m_wndPropList.RemoveAll();
+		InitPropList();
+	}
+}
+
 BEGIN_MESSAGE_MAP(CPropertiesWnd, CDockablePane)
 	ON_WM_CREATE()
 	ON_WM_SIZE()
