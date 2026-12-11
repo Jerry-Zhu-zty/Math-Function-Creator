@@ -65,7 +65,10 @@ void CMFCApplication17View::OnInitialUpdate()
 	CMainFrame* pFrame = dynamic_cast<CMainFrame*>(AfxGetMainWnd());
 	CMDIChildWnd* pActiveChild = pFrame == nullptr ? nullptr : pFrame->MDIGetActive();
 	if (pFrame != nullptr && pActiveChild != nullptr && pActiveChild->GetActiveDocument() == GetDocument())
-		pFrame->m_wndRichEditPane.SetScriptText(GetDocument()->GetScript());
+	{
+		pFrame->m_wndRichEditPane.SaveScriptToDocument();
+		pFrame->m_wndRichEditPane.SetScriptText(GetDocument(), GetDocument()->GetScript());
+	}
 	// Notify ClassView and Properties to refresh for this document
 	if (g_classViewWnd != NULL)
 		::PostMessage(g_classViewWnd, WM_USER_NOTIFY, NULL, NULL);

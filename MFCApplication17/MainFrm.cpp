@@ -46,18 +46,8 @@ CMainFrame::CMainFrame() noexcept
 
 void CMainFrame::UpdateDocumentPanes(CMFCApplication17Doc* pDoc, CMFCApplication17Doc* pPreviousDoc)
 {
-	if (pPreviousDoc != nullptr && pPreviousDoc != pDoc)
-	{
-		const std::string script = m_wndRichEditPane.GetScriptText();
-		if (script != pPreviousDoc->GetScript())
-		{
-			pPreviousDoc->SetScript(script);
-			pPreviousDoc->SetModifiedFlag();
-		}
-	}
-
-	if (pDoc != nullptr)
-		m_wndRichEditPane.SetScriptText(pDoc->GetScript());
+	m_wndRichEditPane.SaveScriptToDocument();
+	m_wndRichEditPane.SetScriptText(pDoc, pDoc == nullptr ? std::string() : pDoc->GetScript());
 	if (pPreviousDoc != pDoc)
 		m_wndProperties.ResetSelection();
 	if (m_wndClassView.GetSafeHwnd() != nullptr)

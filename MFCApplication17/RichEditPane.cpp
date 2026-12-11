@@ -15,6 +15,7 @@ BEGIN_MESSAGE_MAP(CRichEditPane, CDockablePane)
     ON_WM_ERASEBKGND()
     ON_WM_TIMER()
     ON_EN_CHANGE(2001, &CRichEditPane::OnScriptChanged)
+    ON_EN_KILLFOCUS(2001, &CRichEditPane::OnScriptKillFocus)
     ON_BN_CLICKED(1001, &CRichEditPane::OnBnClickedBold)
     ON_BN_CLICKED(1002, &CRichEditPane::OnBnClickedItalic)
     ON_BN_CLICKED(1003, &CRichEditPane::OnBnClickedUnderline)
@@ -140,11 +141,12 @@ std::string CRichEditPane::GetScriptText()
     return script;
 }
 
-void CRichEditPane::SetScriptText(const std::string& script)
+void CRichEditPane::SetScriptText(CMFCApplication17Doc* pDoc, const std::string& script)
 {
     if (m_wndRichEdit.GetSafeHwnd() == nullptr)
         return;
 
+    m_pScriptDocument = pDoc;
     CStringW text;
     if (!script.empty())
     {
@@ -165,23 +167,24 @@ void CRichEditPane::SetScriptText(const std::string& script)
 
 void CRichEditPane::OnScriptChanged()
 {
-    if (m_bLoadingScript)
-        return;
+    SaveScriptToDocument();
+}
 
-    CWnd* pMainWnd = AfxGetMainWnd();
-    if (pMainWnd == nullptr || !pMainWnd->IsKindOf(RUNTIME_CLASS(CMDIFrameWndEx)))
-        return;
+void CRichEditPane::OnScriptKillFocus()
+{
+    SaveScriptToDocument();
+}
 
-    CMDIChildWnd* pChild = static_cast<CMDIFrameWndEx*>(pMainWnd)->MDIGetActive();
-    CMFCApplication17Doc* pDoc = pChild == nullptr ? nullptr : DYNAMIC_DOWNCAST(CMFCApplication17Doc, pChild->GetActiveDocument());
-    if (pDoc == nullptr)
+void CRichEditPane::SaveScriptToDocument()
+{
+    if (m_bLoadingScript || m_pScriptDocument == nullptr)
         return;
 
     const std::string script = GetScriptText();
-    if (script != pDoc->GetScript())
+    if (script != m_pScriptDocument->GetScript())
     {
-        pDoc->SetScript(script);
-        pDoc->SetModifiedFlag();
+        m_pScriptDocument->SetScript(script);
+        m_pScriptDocument->SetModifiedFlag();
     }
 }
 

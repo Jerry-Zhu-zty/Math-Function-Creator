@@ -3,6 +3,8 @@
 #include "pch.h"
 #include <afxrich.h>
 
+class CMFCApplication17Doc;
+
 class CRichEditPane : public CDockablePane
 {
 public:
@@ -10,7 +12,8 @@ public:
     virtual ~CRichEditPane();
 
     std::string GetScriptText();
-    void SetScriptText(const std::string& script);
+    void SetScriptText(CMFCApplication17Doc* pDoc, const std::string& script);
+    void SaveScriptToDocument();
     void AdjustLayout();
 protected:
     CRichEditCtrl m_wndRichEdit;
@@ -33,11 +36,13 @@ protected:
     int m_nLastDigitWidth = 0;
     int m_nLastLineFontHeight = 0;
     bool m_bLoadingScript = false;
+    CMFCApplication17Doc* m_pScriptDocument = nullptr;
 
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
     afx_msg void OnSize(UINT nType, int cx, int cy);
     afx_msg void OnSetFocus(CWnd* pOldWnd);
     afx_msg void OnScriptChanged();
+    afx_msg void OnScriptKillFocus();
     afx_msg void OnBnClickedBold();
     afx_msg void OnBnClickedItalic();
     afx_msg void OnBnClickedUnderline();
