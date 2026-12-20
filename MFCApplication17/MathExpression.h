@@ -601,10 +601,13 @@ public:
 				--index;
 				vRes.push_back(func);
 			}
-			if ((vRes.empty() && c == '-') || (!vRes.empty() && c == '-' && !isdigit(s[index - 1]))) {
+			if ((vRes.empty() && c == '-') ||
+				(!vRes.empty() && c == '-' &&
+					!(isdigit(s[index - 1]) || isalpha(s[index - 1]) || s[index - 1] == ')')) )
+			{
 				s.replace(index, 1, "(0-1)*");
-				it = s.begin() + index;
-				c = '(';
+					it = s.begin() + index;
+					c = '(';
 			}
 			if (!vRes.empty() && ((isdigit(c) && (isdigit(vRes.back()[0]) || vRes.back().back() == '.')) || c == '.')) {
 				vRes.back() += c;
