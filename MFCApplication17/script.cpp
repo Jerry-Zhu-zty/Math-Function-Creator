@@ -626,10 +626,12 @@ void CScriptEngine::StatementArraySet(NODE *pNode)
                 if (index < it->values.size())
                 {
                     it->values[index] = pNode->vpChild[2]->pData->sValue;
+                    it->bModified = true;
                 }
                 else
                 {
                     it->values.push_back(pNode->vpChild[2]->pData->sValue);
+                    it->bModified = true;
                 }
             }
         }

@@ -107,7 +107,7 @@ public:
 				stk.push(y_range);
 			else if (id == 0 || (token[0] == '-' && token.length() > 1))//number
 				stk.push(Interval(stof(token), stof(token)));
-			else if (id >= 1 && id <= 3)
+			else if (id >= 1 && id <= 3)//operator
 			{
 				if (stk.size() < 2)
 					throw runtime_error("Invalid expression");
@@ -466,9 +466,22 @@ public:
 		);
 		return isAlpha;
 	}
+	bool is_number(const string& s) const {
+		if (s.empty()) return false;
+		size_t i = 0;
+		if (s[0] == '-') i = 1;
+		if (i >= s.size()) return false;
+		bool bHasDigit = false;
+		for (; i < s.size(); ++i) {
+			if (::isdigit(static_cast<unsigned char>(s[i]))) bHasDigit = true;
+			else if (s[i] != '.') return false;
+		}
+		return bHasDigit;
+	}
 	int identify(const string& str) const {
 		if (are_all_digits(str))
 			return 0;
+		if (is_number(str)) return 0;
 		auto it = m_map.find(str);
 		if (it != m_map.end())
 			return it->second;
