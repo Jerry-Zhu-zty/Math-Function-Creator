@@ -20,6 +20,8 @@ public:
 	CMathExpression m_math;
 	CCoordinate m_coordinate;
 	CDC* m_pMemoryDC;
+	CBitmap m_memBitmap;
+	HGDIOBJ m_hOldBitmap = NULL;
 	int m_nOffsetX = 500, m_nOffsetY = 500;
 	double m_dZoom=10;
 	CPoint m_lastMousePt;

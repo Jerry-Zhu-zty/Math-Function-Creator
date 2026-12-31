@@ -14,6 +14,7 @@ public:
     std::string GetScriptText();
     void SetScriptText(CMFCApplication17Doc* pDoc, const std::string& script);
     void SaveScriptToDocument();
+    void ClearDocument(CMFCApplication17Doc* pDoc);
     void AdjustLayout();
 protected:
     CRichEditCtrl m_wndRichEdit;
@@ -37,7 +38,6 @@ protected:
     int m_nLastLineFontHeight = 0;
     bool m_bLoadingScript = false;
     CMFCApplication17Doc* m_pScriptDocument = nullptr;
-
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
     afx_msg void OnSize(UINT nType, int cx, int cy);
     afx_msg void OnSetFocus(CWnd* pOldWnd);

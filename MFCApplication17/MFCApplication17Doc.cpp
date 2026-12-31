@@ -39,6 +39,9 @@ CMFCApplication17Doc::CMFCApplication17Doc() noexcept
 
 CMFCApplication17Doc::~CMFCApplication17Doc()
 {
+	CMainFrame* pFrame = dynamic_cast<CMainFrame*>(AfxGetMainWnd());
+	if (pFrame != nullptr)
+		pFrame->m_wndRichEditPane.ClearDocument(this);
 }
 
 BOOL CMFCApplication17Doc::OnNewDocument()

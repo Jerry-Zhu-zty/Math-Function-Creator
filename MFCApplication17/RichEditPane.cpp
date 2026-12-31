@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "RichEditPane.h"
 #include "MFCApplication17Doc.h"
+#include "MainFrm.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -42,6 +43,12 @@ CRichEditPane::CRichEditPane() noexcept
 
 CRichEditPane::~CRichEditPane()
 {
+}
+
+void CRichEditPane::ClearDocument(CMFCApplication17Doc* pDoc) 
+{ 
+    if (m_pScriptDocument == pDoc) 
+        m_pScriptDocument = nullptr; 
 }
 
 int CRichEditPane::OnCreate(LPCREATESTRUCT lpCreateStruct)

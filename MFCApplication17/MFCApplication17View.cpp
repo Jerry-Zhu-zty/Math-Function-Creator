@@ -54,9 +54,17 @@ CMFCApplication17View::CMFCApplication17View() noexcept
 
 CMFCApplication17View::~CMFCApplication17View()
 {
-
 	if (m_pMemoryDC != NULL)
+	{
+		if (m_memBitmap.GetSafeHandle() != NULL)
+		{
+			if (m_hOldBitmap != NULL)
+				::SelectObject(m_pMemoryDC->GetSafeHdc(), m_hOldBitmap);
+			m_memBitmap.DeleteObject();
+		}
 		delete m_pMemoryDC;
+		m_pMemoryDC = NULL;
+	}
 }
 
 void CMFCApplication17View::OnInitialUpdate()
@@ -103,6 +111,10 @@ BOOL CMFCApplication17View::PreCreateWindow(CREATESTRUCT& cs)
 
 void CMFCApplication17View::OnDraw(CDC* pDC)
 {
+	CMFCApplication17Doc* pDoc = GetDocument();
+	ASSERT_VALID(pDoc);
+	if (!pDoc)
+		return;
 	std::lock_guard<std::mutex> guard(g_mtx);
 	g_viewHwnd = this->GetSafeHwnd();
 
@@ -122,9 +134,8 @@ void CMFCApplication17View::OnDraw(CDC* pDC)
 	{
 		m_pMemoryDC = new CDC;
 		m_pMemoryDC->CreateCompatibleDC(pDC);
-		CBitmap MemBitmap;
-		MemBitmap.CreateCompatibleBitmap(pDC, 3000, 3000);
-		CBitmap* pOldBit = m_pMemoryDC->SelectObject(&MemBitmap);
+		m_memBitmap.CreateCompatibleBitmap(pDC, 3000, 3000);
+		m_hOldBitmap = ::SelectObject(m_pMemoryDC->GetSafeHdc(), m_memBitmap.GetSafeHandle());
 		m_pMemoryDC->FillSolidRect(0, 0, 3000, 3000, RGB(255, 255, 255));
 
 	}
@@ -139,8 +150,8 @@ void CMFCApplication17View::OnDraw(CDC* pDC)
 
 		::GetCursorPos(&point);
 		ScreenToClient(&point);
-		m_pMemoryDC->SelectObject(&brushPoint);
-		m_pMemoryDC->SelectObject(&penPoint);
+		CBrush* pOldPtBrush = m_pMemoryDC->SelectObject(&brushPoint);
+		CPen* pOldPtPen = m_pMemoryDC->SelectObject(&penPoint);
 
 		CMFCApplication17Doc* pDoc = GetDocument();
 		if (pDoc)
@@ -163,19 +174,20 @@ void CMFCApplication17View::OnDraw(CDC* pDC)
 			}
 
 		}
+		m_pMemoryDC->SelectObject(pOldPtBrush);
+		m_pMemoryDC->SelectObject(pOldPtPen);
 	}
+
 	CPen oldPen;
 	CBrush oldBrush;
 	oldBrush.CreateSolidBrush(RGB(255, 255, 255));
 	oldPen.CreatePen(0, 1, RGB(0, 0, 0));
-	m_pMemoryDC->SelectObject(&oldPen);
-	m_pMemoryDC->SelectObject(&oldBrush);
+	CPen* pPrevPen = m_pMemoryDC->SelectObject(&oldPen);
+	CBrush* pPrevBrush = m_pMemoryDC->SelectObject(&oldBrush);
+
 	//DrawFunc(m_pMemoryDC);
 	
-	CMFCApplication17Doc* pDoc = GetDocument();
-	ASSERT_VALID(pDoc);
-	if (!pDoc)
-		return;
+
 	if (pDoc)
 	{
 		for (auto& exp : pDoc->GetMathExpressions())
@@ -189,7 +201,8 @@ void CMFCApplication17View::OnDraw(CDC* pDC)
 	
 	pDC->BitBlt(0, 0, rc.Width(), rc.Height(), m_pMemoryDC, 0, 0, SRCCOPY);
 
-
+	m_pMemoryDC->SelectObject(pPrevBrush);
+	m_pMemoryDC->SelectObject(pPrevPen);
 	// TODO: add draw code for native data here
 }
 
@@ -315,14 +328,20 @@ void CMFCApplication17View::OnMouseMove(UINT nFlags, CPoint point)
 		{
 			m_nOffsetX += point.x - m_lastMousePt.x;
 			m_nOffsetY += point.y - m_lastMousePt.y;
+			Invalidate(0);
 		}
 		m_lastMousePt = point;
-
 	}
-	else {
-		m_lastMousePt.SetPoint(0, 0);
+	else
+	{
+		if (m_lastMousePt != CPoint(0, 0))
+		{
+			m_lastMousePt.SetPoint(0, 0);
+			Invalidate(0);
+		}
+		if (m_bShowPt)
+			Invalidate(0);
 	}
-	Invalidate(0);
 	CView::OnMouseMove(nFlags, point);
 }
 

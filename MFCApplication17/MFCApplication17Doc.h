@@ -4,7 +4,7 @@
 
 
 #pragma once
-
+#include "RichEditPane.h"
 #include "MathExpression.h"
 #include "Variable.h"
 
