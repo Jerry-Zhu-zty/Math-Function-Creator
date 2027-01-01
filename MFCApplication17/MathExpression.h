@@ -89,10 +89,10 @@ public:
 	}
 	~CMathExpression()
 	{
-		for (auto& a : m_vpVariable)
+		/*for (auto& a : m_vpVariable)
 		{
 			a->unregister_func(this);
-		}
+		}*/
 		m_vpVariable.clear();
 	}
 	Interval calculate_interval(const vector<string>& vExpression, Interval x_range, Interval y_range) const
@@ -679,10 +679,10 @@ public:
 
 	void register_variables(vector<CVariable>& vars)
 	{
-		for (auto& vp : m_vpVariable)
-		{
-			if (vp != nullptr) vp->unregister_func(this);
-		}
+		//for (auto& vp : m_vpVariable)
+		//{
+		//	if (vp != nullptr) vp->unregister_func(this);
+		//}
 		m_vpVariable.clear();
 
 		for (auto& a : vars)

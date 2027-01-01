@@ -200,7 +200,6 @@
     <ClInclude Include="MFCApplication17Doc.h" />
     <ClInclude Include="MFCApplication17View.h" />
     <ClInclude Include="nlohmann\json.hpp" />
-    <ClInclude Include="nlohmann\json_fwd.hpp" />
     <ClInclude Include="OptionDlg.h" />
     <ClInclude Include="OutputWnd.h" />
     <ClInclude Include="pch.h" />
