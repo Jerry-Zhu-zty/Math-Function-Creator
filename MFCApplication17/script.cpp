@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "MFCApplication17Doc.h"
-using namespace std;
+
 static void LogScriptError(const char* msg)
 {
     ::OutputDebugStringA(msg);
