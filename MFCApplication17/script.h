@@ -1,6 +1,6 @@
 #pragma once
 #include "pch.h"
-using namespace std;
+
 typedef enum e_var
 {
     NUM = 0,
