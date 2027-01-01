@@ -1,0 +1,38 @@
+{
+  "expressions": [
+    {
+      "color": 16711680,
+      "expression": "(x*cos(a)-y*sin(a))^2/4+(x*sin(a)+y*cos(a))^2-1",
+      "implicit": true,
+      "section": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "format": "MathFunctionCreator",
+  "script": "",
+  "variables": [
+    {
+      "changing": false,
+      "name": "a",
+      "section": [
+        -5.0,
+        5.0
+      ],
+      "step": -0.10000000149011612,
+      "value": 0.10000061243772507
+    },
+    {
+      "changing": false,
+      "name": "b",
+      "section": [
+        0.0,
+        0.0
+      ],
+      "step": -0.10000000149011612,
+      "value": 0.09999992698431015
+    }
+  ],
+  "version": 1
+}

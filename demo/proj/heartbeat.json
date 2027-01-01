@@ -1,0 +1,38 @@
+{
+  "expressions": [
+    {
+      "color": 255,
+      "expression": "(x^2+y^2-1)^3-a*x^2*y^3",
+      "implicit": true,
+      "section": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "format": "MathFunctionCreator",
+  "script": "(let beats 6)\r\n(let n 40)\r\n(let k 0)\r\n(let i 0)\r\n(let a 0)\r\n(while (exp k beats < )\r\n  (if (exp k beats < )\r\n    (program\r\n      (let i 0)\r\n      (while (exp i n < )\r\n        (if (exp i n < )\r\n          (program\r\n            (let a (exp (exp i 1 * ) n / ) )\r\n            (array_set variable_value 0 a)\r\n            (update)\r\n            (sleep 25)\r\n            (let i (exp i 1 + ) )\r\n          )\r\n        )\r\n      )\r\n      (let i 0)\r\n      (while (exp i n < )\r\n        (if (exp i n < )\r\n          (program\r\n            (let a (exp 1 (exp (exp i 1 * ) n / ) - ) )\r\n            (array_set variable_value 0 a)\r\n            (update)\r\n            (sleep 25)\r\n            (let i (exp i 1 + ) )\r\n          )\r\n        )\r\n      )\r\n      (let k (exp k 1 + ) )\r\n    )\r\n  )\r\n)",
+  "variables": [
+    {
+      "changing": false,
+      "name": "a",
+      "section": [
+        0.0,
+        0.0
+      ],
+      "step": 0.10000000149011612,
+      "value": 0.17499999701976776
+    },
+    {
+      "changing": false,
+      "name": "b",
+      "section": [
+        0.0,
+        0.0
+      ],
+      "step": 0.10000000149011612,
+      "value": 1.0
+    }
+  ],
+  "version": 1
+}

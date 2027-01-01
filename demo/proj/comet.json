@@ -1,0 +1,85 @@
+{
+  "expressions": [
+    {
+      "color": 16734098,
+      "expression": "(x-a)^2+(y-sin(a))^2-0.25-0.35*abs(sin(a))",
+      "implicit": true,
+      "section": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "color": 16734042,
+      "expression": "(x-b)^2+(y-sin(b))^2-0.20",
+      "implicit": true,
+      "section": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "color": 12591104,
+      "expression": "(x-c)^2+(y-sin(c))^2-0.12",
+      "implicit": true,
+      "section": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "color": 12582951,
+      "expression": "(x-d)^2+(y-sin(d))^2-0.06",
+      "implicit": true,
+      "section": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "format": "MathFunctionCreator",
+  "script": "(let n 240)\r\n(let i 0)\r\n(let t 0)\r\n(while (exp i n < )\r\n  (if (exp i n < )\r\n    (program\r\n      (let t (exp (exp (exp i 10 * ) n / ) 5 - ) )\r\n      (array_set variable_value 0 t)\r\n      (array_set variable_value 1 (exp t 0.45 - ) )\r\n      (array_set variable_value 2 (exp t 0.85 - ) )\r\n      (array_set variable_value 3 (exp t 1.15 - ) )\r\n      (update)\r\n      (sleep 5)\r\n      (let i (exp i 1 + ) )\r\n    )\r\n  )\r\n)\r\n(let i 0)\r\n(while (exp i n < )\r\n  (if (exp i n < )\r\n    (program\r\n      (let t (exp 5 (exp (exp i 10 * ) n / ) - ) )\r\n      (array_set variable_value 0 t)\r\n      (array_set variable_value 1 (exp t 0.45 - ) )\r\n      (array_set variable_value 2 (exp t 0.85 - ) )\r\n      (array_set variable_value 3 (exp t 1.15 - ) )\r\n      (update)\r\n      (sleep 5)\r\n      (let i (exp i 1 + ) )\r\n    )\r\n  )\r\n)\r\n",
+  "variables": [
+    {
+      "changing": false,
+      "name": "a",
+      "section": [
+        0.0,
+        0.0
+      ],
+      "step": 0.10000000149011612,
+      "value": -4.9583330154418945
+    },
+    {
+      "changing": false,
+      "name": "b",
+      "section": [
+        0.0,
+        0.0
+      ],
+      "step": 0.10000000149011612,
+      "value": -5.408332824707031
+    },
+    {
+      "changing": false,
+      "name": "c",
+      "section": [
+        0.0,
+        0.0
+      ],
+      "step": 0.10000000149011612,
+      "value": -5.808332920074463
+    },
+    {
+      "changing": false,
+      "name": "d",
+      "section": [
+        0.0,
+        0.0
+      ],
+      "step": 0.10000000149011612,
+      "value": -6.108333110809326
+    }
+  ],
+  "version": 1
+}
